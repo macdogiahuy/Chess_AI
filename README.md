@@ -1,10 +1,20 @@
-# Getting Started with Create React App
+# React + TypeScript + Tailwind CSS Project
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+This project demonstrates the integration of React with TypeScript and Tailwind CSS. It provides a starting point for building modern web applications with these technologies.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- **React**: A JavaScript library for building user interfaces
+- **TypeScript**: Adds static typing to JavaScript for better developer experience
+- **Tailwind CSS**: A utility-first CSS framework for rapid UI development
+
+## Project Structure
+
+The project includes:
+
+- Sample Counter component showing TypeScript props and state management
+- Tailwind CSS styling
+- Responsive layout
 
 ### `npm start`
 
