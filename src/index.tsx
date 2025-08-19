@@ -5,6 +5,7 @@ import { GameProvider } from './contexts/GameContext';
 import { SettingsProvider } from './contexts/SettingsContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { TimeControlProvider } from './contexts/TimeControlContext';
+import { SocketProvider } from './contexts/SocketContext';
 import './index.css';
 import reportWebVitals from './reportWebVitals';
 
@@ -17,7 +18,9 @@ root.render(
       <ThemeProvider>
         <GameProvider>
           <TimeControlProvider>
-            <AppWithAuth />
+            <SocketProvider>
+              <AppWithAuth />
+            </SocketProvider>
           </TimeControlProvider>
         </GameProvider>
       </ThemeProvider>

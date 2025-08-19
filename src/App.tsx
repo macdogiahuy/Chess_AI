@@ -14,6 +14,8 @@ import PuzzleContainer from './components/game/puzzle';
 import Replay from './components/game/Replay';
 import Settings from './components/game/Settings';
 import LoginRegister from './components/LoginRegister';
+import ChatBox from './components/chess/ChatBox';
+import { useSocket } from './contexts/SocketContext';
 import { useAuth } from './contexts/AuthContext';
 import { useSettings } from './contexts/SettingsContext';
 import { useThemeContext } from './contexts/ThemeContext';
@@ -35,6 +37,39 @@ function App() {
   const [showSettings, setShowSettings] = useState(false);
   const [showReplay, setShowReplay] = useState(false);
   const [showAIPlayer, setShowAIPlayer] = useState(false);
+  const { socket, isConnected, joinGame, sendChat } = useSocket();
+  const [chatMessages, setChatMessages] = useState<
+    { sender: string; text: string; timestamp: number; isSystem?: boolean }[]
+  >([]);
+  const gameId = 'local-room';
+
+  // Join room and listen chat (simple effect via useState init)
+  useState(() => {
+    if (isConnected) {
+      joinGame(gameId);
+      socket?.on('game:chat', (msg: any) => {
+        setChatMessages((prev) => [
+          ...prev,
+          {
+            sender: msg.sender || 'Opponent',
+            text: msg.message,
+            timestamp: Date.now(),
+          },
+        ]);
+      });
+    }
+    return () => {
+      socket?.off?.('game:chat');
+    };
+  });
+
+  const handleSendChat = (message: string) => {
+    setChatMessages((prev) => [
+      ...prev,
+      { sender: user?.name || 'You', text: message, timestamp: Date.now() },
+    ]);
+    sendChat(gameId, message);
+  };
 
   const handleReset = () => {
     resetGame();
@@ -266,7 +301,7 @@ function App() {
                   </div>
 
                   {/* Game info + Chat */}
-                  <div className="mb-4">
+                  <div className="mb-4 space-y-3">
                     <p className="text-gray-200 font-medium">{openingName}</p>
                     <div className="mt-4 text-gray-200">
                       <div className="grid grid-cols-4 gap-2 mb-2">
@@ -287,6 +322,13 @@ function App() {
                         <span className="col-span-1">...</span>
                         <span className="col-span-1"></span>
                       </div>
+                    </div>
+                    <div className="mt-4">
+                      <ChatBox
+                        messages={chatMessages}
+                        onSendMessage={handleSendChat}
+                        isDisabled={!isConnected}
+                      />
                     </div>
                   </div>
 
