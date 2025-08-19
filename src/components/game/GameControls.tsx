@@ -51,24 +51,27 @@ const GameControls: React.FC<GameControlsProps> = ({
   onTogglePause,
   onReplay,
 }) => {
-  const { state, dispatch } = useGameContext();
+  const { state, dispatch, undoMove, redoMove, resetGame } = useGameContext();
   const { isPaused } = useTimeControl();
   const { settings } = useSettings();
   const [showConfirmResign, setShowConfirmResign] = useState(false);
   const [showConfirmDraw, setShowConfirmDraw] = useState(false);
 
-  const handleUndo = () => {
-    if (state.moveHistory.length > 0) {
-      dispatch({ type: 'UNDO_MOVE' });
-      toast.success('Đã hoàn tác nước đi');
-    } else {
-      toast.error('Không có nước đi để hoàn tác');
-    }
+  const [isBusy, setIsBusy] = useState(false);
+
+  const handleUndo = async () => {
+    if (state.moveHistory.length === 0) return toast.error('Không có nước đi để hoàn tác');
+    setIsBusy(true);
+    const ok = undoMove();
+    setIsBusy(false);
+    if (ok) toast.success('Đã hoàn tác nước đi');
   };
 
-  const handleRedo = () => {
-    // TODO: Implement redo functionality
-    toast.error('Chức năng làm lại chưa được hỗ trợ');
+  const handleRedo = async () => {
+    setIsBusy(true);
+    const ok = redoMove();
+    setIsBusy(false);
+    if (!ok) toast.error('Không có nước đi để làm lại');
   };
 
   const handleResign = () => {
@@ -121,8 +124,8 @@ const GameControls: React.FC<GameControlsProps> = ({
   };
 
   const isGameActive = state.status === 'ongoing';
-  const canUndo = state.moveHistory.length > 0 && isGameActive;
-  const canRedo = false; // TODO: Implement redo history
+  const canUndo = state.moveHistory.length > 0 && isGameActive && !isBusy;
+  const canRedo = (state.redoStack?.length || 0) > 0 && isGameActive && !isBusy;
 
   return (
     <div className="space-y-4">
@@ -292,6 +295,13 @@ const GameControls: React.FC<GameControlsProps> = ({
             title="Ván mới"
           >
             Ván mới
+          </button>
+          <button
+            onClick={() => { setIsBusy(true); resetGame(); setIsBusy(false); toast.success('Đã bắt đầu ván mới'); }}
+            className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg font-medium transition-colors"
+            title="Reset"
+          >
+            Reset
           </button>
         </div>
       </div>

@@ -86,6 +86,8 @@ export interface GameState {
   status: GameStatus;
   currentTurn: PieceColor;
   moveHistory: Move[];
+  // Stack of moves available to redo (cleared on any new move)
+  redoStack?: Move[];
   selectedSquare: Square | null;
   validMoves: Square[];
   lastMove: { from: Square; to: Square } | null;
