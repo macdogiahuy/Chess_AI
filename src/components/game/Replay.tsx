@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { useGameContext } from '../../contexts/GameContext';
+import { motion } from 'framer-motion';
 
 // Simple icon components using Unicode
 const Icons = {
@@ -24,6 +25,9 @@ const Replay: React.FC<ReplayProps> = ({ isOpen, onClose }) => {
   const [currentMoveIndex, setCurrentMoveIndex] = useState(-1);
   const [isPlaying, setIsPlaying] = useState(false);
   const [playbackSpeed, setPlaybackSpeed] = useState(1000); // milliseconds
+  const [isApplyingMoves, setIsApplyingMoves] = useState(false);
+  const moveQueueRef = useRef<number[]>([]);
+  const isProcessingRef = useRef(false);
 
   const moves = state.moveHistory;
   const totalMoves = moves.length;
@@ -50,15 +54,23 @@ const Replay: React.FC<ReplayProps> = ({ isOpen, onClose }) => {
     };
   }, [isPlaying, currentMoveIndex, totalMoves, playbackSpeed]);
 
-  // Apply moves up to current index
-  useEffect(() => {
-    if (currentMoveIndex >= 0) {
-      // Reset to initial position
-      dispatch({ type: 'RESET_GAME' });
+  // Process move queue with animation delay
+  const processMoveQueue = useCallback(async () => {
+    if (isProcessingRef.current || moveQueueRef.current.length === 0) return;
 
-      // Apply moves up to current index
-      for (let i = 0; i <= currentMoveIndex; i++) {
-        const move = moves[i];
+    isProcessingRef.current = true;
+    setIsApplyingMoves(true);
+
+    try {
+      // Reset to initial position if starting from beginning
+      if (moveQueueRef.current[0] === 0) {
+        dispatch({ type: 'RESET_GAME' });
+        await new Promise(resolve => setTimeout(resolve, 100)); // Small delay after reset
+      }
+
+      // Apply moves one by one with animation delay
+      for (const targetIndex of moveQueueRef.current) {
+        const move = moves[targetIndex];
         if (move) {
           dispatch({
             type: 'MAKE_MOVE',
@@ -68,50 +80,103 @@ const Replay: React.FC<ReplayProps> = ({ isOpen, onClose }) => {
               moveDetails: move,
             },
           });
+          // Delay between moves for smooth animation
+          await new Promise(resolve => setTimeout(resolve, 150));
         }
       }
+    } finally {
+      moveQueueRef.current = [];
+      isProcessingRef.current = false;
+      setIsApplyingMoves(false);
     }
-  }, [currentMoveIndex, moves, dispatch]);
+  }, [dispatch, moves]);
 
-  const handlePlay = () => {
-    if (currentMoveIndex >= totalMoves - 1) {
-      setCurrentMoveIndex(-1);
+  // Queue moves when currentMoveIndex changes
+  useEffect(() => {
+    if (currentMoveIndex >= 0) {
+      // Generate array of indices from 0 to currentMoveIndex
+      const indices = Array.from({ length: currentMoveIndex + 1 }, (_, i) => i);
+      moveQueueRef.current = indices;
+      processMoveQueue();
+    } else {
+      // Reset position
+      dispatch({ type: 'RESET_GAME' });
+      moveQueueRef.current = [];
+      setIsApplyingMoves(false);
     }
-    setIsPlaying(true);
-  };
+  }, [currentMoveIndex, processMoveQueue, dispatch]);
 
-  const handlePause = () => {
-    setIsPlaying(false);
-  };
+  // Clean up on unmount
+  useEffect(() => {
+    return () => {
+      moveQueueRef.current = [];
+      isProcessingRef.current = false;
+      setIsApplyingMoves(false);
+      dispatch({ type: 'RESET_GAME' });
+    };
+  }, [dispatch]);
 
-  const handleStop = () => {
-    setIsPlaying(false);
-    setCurrentMoveIndex(-1);
-    dispatch({ type: 'RESET_GAME' });
-  };
+  // Disable controls during move application
+  const isControlsDisabled = useCallback(() => {
+    return isApplyingMoves || isProcessingRef.current;
+  }, [isApplyingMoves]);
 
-  const handleStepForward = () => {
-    if (currentMoveIndex < totalMoves - 1) {
-      setCurrentMoveIndex((prev) => prev + 1);
+  // Enhanced move handlers with animation state check
+  const handleMoveChange = useCallback((newIndex: number) => {
+    if (isControlsDisabled()) {
+      toast.error('Đang áp dụng nước đi, vui lòng đợi...');
+      return;
     }
-  };
+    setCurrentMoveIndex(newIndex);
+  }, [isControlsDisabled]);
 
-  const handleStepBackward = () => {
-    if (currentMoveIndex > -1) {
-      setCurrentMoveIndex((prev) => prev - 1);
+  const handleStepForward = useCallback(() => {
+    if (currentMoveIndex < totalMoves - 1 && !isControlsDisabled()) {
+      handleMoveChange(currentMoveIndex + 1);
     }
-  };
+  }, [currentMoveIndex, totalMoves, isControlsDisabled, handleMoveChange]);
 
-  const handleJumpToStart = () => {
-    setIsPlaying(false);
-    setCurrentMoveIndex(-1);
-    dispatch({ type: 'RESET_GAME' });
-  };
+  const handleStepBackward = useCallback(() => {
+    if (currentMoveIndex > -1 && !isControlsDisabled()) {
+      handleMoveChange(currentMoveIndex - 1);
+    }
+  }, [currentMoveIndex, isControlsDisabled, handleMoveChange]);
 
-  const handleJumpToEnd = () => {
+  const handleJumpToStart = useCallback(() => {
+    if (!isControlsDisabled()) {
+      setIsPlaying(false);
+      handleMoveChange(-1);
+    }
+  }, [isControlsDisabled, handleMoveChange]);
+
+  const handleJumpToEnd = useCallback(() => {
+    if (!isControlsDisabled()) {
+      setIsPlaying(false);
+      handleMoveChange(totalMoves - 1);
+    }
+  }, [totalMoves, isControlsDisabled, handleMoveChange]);
+
+  const handlePlay = useCallback(() => {
+    if (!isControlsDisabled()) {
+      if (currentMoveIndex >= totalMoves - 1) {
+        handleMoveChange(-1);
+      }
+      setIsPlaying(true);
+    }
+  }, [currentMoveIndex, totalMoves, isControlsDisabled, handleMoveChange]);
+
+  const handlePause = useCallback(() => {
     setIsPlaying(false);
-    setCurrentMoveIndex(totalMoves - 1);
-  };
+  }, []);
+
+  const handleStop = useCallback(() => {
+    if (!isControlsDisabled()) {
+      setIsPlaying(false);
+      handleMoveChange(-1);
+    }
+  }, [isControlsDisabled, handleMoveChange]);
+
+
 
   const handleSpeedChange = (speed: number) => {
     setPlaybackSpeed(speed);
@@ -132,7 +197,12 @@ const Replay: React.FC<ReplayProps> = ({ isOpen, onClose }) => {
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-hidden">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, scale: 0.95 }}
+        transition={{ duration: 0.2 }}
+        className="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">
@@ -168,6 +238,7 @@ const Replay: React.FC<ReplayProps> = ({ isOpen, onClose }) => {
                 <button
                   onClick={handleJumpToStart}
                   className="p-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 rounded-lg transition-colors"
+                  disabled={isControlsDisabled()}
                   title="Về đầu"
                 >
                   <Icons.SkipBack />
@@ -177,7 +248,7 @@ const Replay: React.FC<ReplayProps> = ({ isOpen, onClose }) => {
                   onClick={handleStepBackward}
                   className="p-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 rounded-lg transition-colors"
                   title="Nước trước"
-                  disabled={currentMoveIndex <= -1}
+                  disabled={currentMoveIndex <= -1 || isControlsDisabled()}
                 >
                   <Icons.ChevronLeft />
                 </button>
@@ -195,7 +266,7 @@ const Replay: React.FC<ReplayProps> = ({ isOpen, onClose }) => {
                     onClick={handlePlay}
                     className="p-3 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors"
                     title="Phát"
-                    disabled={totalMoves === 0}
+                    disabled={totalMoves === 0 || isControlsDisabled()}
                   >
                     <Icons.Play />
                   </button>
@@ -205,7 +276,7 @@ const Replay: React.FC<ReplayProps> = ({ isOpen, onClose }) => {
                   onClick={handleStepForward}
                   className="p-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 rounded-lg transition-colors"
                   title="Nước tiếp"
-                  disabled={currentMoveIndex >= totalMoves - 1}
+                  disabled={currentMoveIndex >= totalMoves - 1 || isControlsDisabled()}
                 >
                   <Icons.ChevronRight />
                 </button>
@@ -214,15 +285,17 @@ const Replay: React.FC<ReplayProps> = ({ isOpen, onClose }) => {
                   onClick={handleJumpToEnd}
                   className="p-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 rounded-lg transition-colors"
                   title="Về cuối"
+                  disabled={isControlsDisabled()}
                 >
                   <Icons.SkipForward />
                 </button>
               </div>
 
-              <button
-                onClick={handleStop}
-                className="w-full p-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors flex items-center justify-center"
-                title="Dừng"
+                              <button
+                  onClick={handleStop}
+                  className="w-full p-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors flex items-center justify-center"
+                  title="Dừng"
+                  disabled={isControlsDisabled()}
               >
                 <span className="mr-2">
                   <Icons.RotateCcw />
@@ -234,7 +307,19 @@ const Replay: React.FC<ReplayProps> = ({ isOpen, onClose }) => {
             {/* Progress Bar */}
             <div className="mb-4">
               <div className="flex justify-between text-sm text-gray-600 dark:text-gray-400 mb-2">
-                <span>Tiến độ</span>
+                <span>
+                  {isApplyingMoves ? (
+                    <motion.span
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className="text-blue-600"
+                    >
+                      Đang áp dụng nước đi...
+                    </motion.span>
+                  ) : (
+                    'Tiến độ'
+                  )}
+                </span>
                 <span>
                   {currentMoveIndex + 1} / {totalMoves}
                 </span>
@@ -266,7 +351,7 @@ const Replay: React.FC<ReplayProps> = ({ isOpen, onClose }) => {
                   <button
                     key={speed}
                     onClick={() => handleSpeedChange(speed)}
-                    className={`px-3 py-1 rounded text-sm transition-colors ${
+                    className={`px-3 py-1 rounded text-sm transition-colors ${isControlsDisabled() ? 'opacity-50 cursor-not-allowed ' : ''} ${
                       playbackSpeed === speed
                         ? 'bg-blue-600 text-white'
                         : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
@@ -293,12 +378,13 @@ const Replay: React.FC<ReplayProps> = ({ isOpen, onClose }) => {
                     {moves.map((move, index) => (
                       <button
                         key={index}
-                        onClick={() => setCurrentMoveIndex(index)}
-                        className={`p-2 text-left rounded transition-colors ${
+                        onClick={() => handleMoveChange(index)}
+                        className={`p-2 text-left rounded transition-colors ${isControlsDisabled() ? 'opacity-50 cursor-not-allowed ' : ''} ${
                           currentMoveIndex === index
                             ? 'bg-blue-600 text-white'
                             : 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300'
                         }`}
+                        disabled={isControlsDisabled()}
                       >
                         <div className="text-xs text-gray-500 dark:text-gray-400">
                           {formatMoveNumber(index)}
@@ -312,7 +398,7 @@ const Replay: React.FC<ReplayProps> = ({ isOpen, onClose }) => {
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 };
