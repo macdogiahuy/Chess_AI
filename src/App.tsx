@@ -4,6 +4,8 @@ import { HTML5Backend } from 'react-dnd-html5-backend';
 import { Toaster } from 'react-hot-toast';
 import './App.css';
 import Chessboard from './components/chess/Chessboard';
+import TimeControl from './components/chess/TimeControl';
+import TimeControlSelector from './components/chess/TimeControlSelector';
 import ChessAnalysis from './components/ChessAnalysis';
 import DemoPage from './components/DemoPage';
 import AIPlayer from './components/game/AIPlayer';
@@ -11,8 +13,6 @@ import GameControls from './components/game/GameControls';
 import PuzzleContainer from './components/game/puzzle';
 import Replay from './components/game/Replay';
 import Settings from './components/game/Settings';
-import TimeControl from './components/chess/TimeControl';
-import TimeControlSelector from './components/chess/TimeControlSelector';
 import LoginRegister from './components/LoginRegister';
 import { useAuth } from './contexts/AuthContext';
 import { useSettings } from './contexts/SettingsContext';
@@ -265,7 +265,7 @@ function App() {
                     </div>
                   </div>
 
-                  {/* Game info */}
+                  {/* Game info + Chat */}
                   <div className="mb-4">
                     <p className="text-gray-200 font-medium">{openingName}</p>
                     <div className="mt-4 text-gray-200">

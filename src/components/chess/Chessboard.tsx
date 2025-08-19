@@ -4,10 +4,12 @@ import { useGameContext } from '../../contexts/GameContext';
 import { useSettings } from '../../contexts/SettingsContext';
 import { PieceColor, PiecePosition, Square } from '../../types/chess';
 import ChessPiece from './ChessPiece';
+import { useTimeControl } from '../../contexts/TimeControlContext';
 import ChessSquare from './ChessSquare';
 
 const Chessboard: React.FC = () => {
   const { state, dispatch, chess } = useGameContext();
+  const { addIncrement, startClock, isRunning } = useTimeControl();
   const { settings } = useSettings();
 
   // Create 8x8 board
@@ -129,6 +131,9 @@ const Chessboard: React.FC = () => {
                 },
               },
             });
+            // increment and start clock if needed
+            addIncrement(moveResult.color as PieceColor);
+            if (!isRunning) startClock();
           }
         } else {
           // Regular move
@@ -153,6 +158,9 @@ const Chessboard: React.FC = () => {
                 },
               },
             });
+            // increment and start clock if needed
+            addIncrement(moveResult.color as PieceColor);
+            if (!isRunning) startClock();
           }
         }
       } else {
