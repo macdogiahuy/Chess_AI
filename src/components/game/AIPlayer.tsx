@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { useGameContext } from '../../contexts/GameContext';
 import { useSettings } from '../../contexts/SettingsContext';
@@ -83,7 +84,14 @@ const AIPlayer: React.FC<AIPlayerProps> = ({ isOpen, onClose }) => {
       stockfishRef.current = new (window as any).Stockfish();
       stockfishRef.current.onmessage = handleStockfishMessage;
     }
-  }, []);
+
+    return () => {
+      if (stockfishRef.current) {
+        stockfishRef.current.postMessage('quit');
+        stockfishRef.current = null;
+      }
+    };
+  }, [handleStockfishMessage]);
 
   // Check if it's AI's turn
   useEffect(() => {
@@ -94,9 +102,9 @@ const AIPlayer: React.FC<AIPlayerProps> = ({ isOpen, onClose }) => {
     ) {
       makeAIMove();
     }
-  }, [state.currentTurn, aiColor, isAITurn, state.status]);
+  }, [state.currentTurn, aiColor, isAITurn, state.status, makeAIMove]);
 
-  const handleStockfishMessage = (event: MessageEvent) => {
+  const handleStockfishMessage = useCallback((event: MessageEvent) => {
     const message = event.data;
 
     if (message.startsWith('bestmove')) {
@@ -105,107 +113,58 @@ const AIPlayer: React.FC<AIPlayerProps> = ({ isOpen, onClose }) => {
         executeAIMove(move);
       }
       setIsThinking(false);
-      setShowThinking(false);
+      // Add small delay before hiding thinking overlay for smoother UX
+      setTimeout(() => setShowThinking(false), 300);
     }
-  };
+  }, [executeAIMove]);
 
-  const executeAIMove = (move: string) => {
+  const executeAIMove = useCallback((move: string) => {
     const from = move.substring(0, 2) as any;
     const to = move.substring(2, 4) as any;
 
-    // Find valid moves for the current position
-    const validMoves = getValidMoves(from);
+    // Get chess.js instance
+    const chess = (window as any).chess;
+    if (!chess) return;
 
-    if (validMoves.includes(to)) {
-      dispatch({
-        type: 'MAKE_MOVE',
-        payload: { from, to },
-      });
+    // Validate and make move
+    const moveObj = {
+      from,
+      to,
+      promotion: move.length === 5 ? move.charAt(4) : undefined,
+    };
 
-      if (settings.enableSound && settings.moveSound) {
-        playMoveSound();
+    try {
+      const result = chess.move(moveObj);
+      if (result) {
+        dispatch({
+          type: 'MAKE_MOVE',
+          payload: { from, to, moveDetails: result },
+        });
+
+        if (settings.enableSound && settings.moveSound) {
+          playMoveSound();
+        }
+
+        toast.success(
+          `AI đã đi: ${from} → ${to}${result.san ? ` (${result.san})` : ''}`,
+        );
       }
-
-      toast.success(`AI đã đi: ${from} → ${to}`);
+    } catch (error) {
+      console.error('Invalid AI move:', error);
+      toast.error('Nước đi không hợp lệ');
     }
-  };
+  }, [dispatch, settings.enableSound, settings.moveSound]);
 
-  const getValidMoves = (from: string) => {
-    // This is a simplified version - in a real implementation,
-    // you would use chess.js to get valid moves
-    const allSquares = [
-      'a1',
-      'a2',
-      'a3',
-      'a4',
-      'a5',
-      'a6',
-      'a7',
-      'a8',
-      'b1',
-      'b2',
-      'b3',
-      'b4',
-      'b5',
-      'b6',
-      'b7',
-      'b8',
-      'c1',
-      'c2',
-      'c3',
-      'c4',
-      'c5',
-      'c6',
-      'c7',
-      'c8',
-      'd1',
-      'd2',
-      'd3',
-      'd4',
-      'd5',
-      'd6',
-      'd7',
-      'd8',
-      'e1',
-      'e2',
-      'e3',
-      'e4',
-      'e5',
-      'e6',
-      'e7',
-      'e8',
-      'f1',
-      'f2',
-      'f3',
-      'f4',
-      'f5',
-      'f6',
-      'f7',
-      'f8',
-      'g1',
-      'g2',
-      'g3',
-      'g4',
-      'g5',
-      'g6',
-      'g7',
-      'g8',
-      'h1',
-      'h2',
-      'h3',
-      'h4',
-      'h5',
-      'h6',
-      'h7',
-      'h8',
-    ];
+  const getValidMoves = useCallback((from: string) => {
+    // Get valid moves from chess.js instance
+    const chess = (window as any).chess;
+    if (!chess) return [];
 
-    // Return all squares as valid moves for simplicity
-    // In reality, this should be calculated based on chess rules
-    return allSquares.filter((square) => square !== from);
-  };
+    const moves = chess.moves({ square: from, verbose: true });
+    return moves.map((move: any) => move.to);
+  }, []);
 
-  const makeAIMove = () => {
+  const makeAIMove = useCallback(() => {
     if (!stockfishRef.current || isThinking) return;
 
     setIsThinking(true);
@@ -214,20 +173,22 @@ const AIPlayer: React.FC<AIPlayerProps> = ({ isOpen, onClose }) => {
     // Get current position in FEN format
     const fen = getCurrentFEN();
 
-    // Configure Stockfish
-    stockfishRef.current.postMessage('uci');
-    stockfishRef.current.postMessage('isready');
-    stockfishRef.current.postMessage(`position fen ${fen}`);
-    stockfishRef.current.postMessage(
-      `go depth ${selectedLevel.depth} movetime ${selectedLevel.timeLimit}`,
-    );
-  };
+    // Configure Stockfish with a small delay to avoid UI blocking
+    setTimeout(() => {
+      stockfishRef.current.postMessage('uci');
+      stockfishRef.current.postMessage('isready');
+      stockfishRef.current.postMessage(`position fen ${fen}`);
+      stockfishRef.current.postMessage(
+        `go depth ${selectedLevel.depth} movetime ${selectedLevel.timeLimit}`,
+      );
+    }, 100);
+  }, [getCurrentFEN, isThinking, selectedLevel.depth, selectedLevel.timeLimit]);
 
-  const getCurrentFEN = () => {
-    // This is a simplified FEN generation
-    // In a real implementation, you would generate FEN from the current board state
-    return 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-  };
+  const getCurrentFEN = useCallback(() => {
+    // Get FEN from chess.js instance
+    const chess = (window as any).chess;
+    return chess ? chess.fen() : 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+  }, []);
 
   const playMoveSound = () => {
     // Play move sound effect
@@ -265,7 +226,13 @@ const AIPlayer: React.FC<AIPlayerProps> = ({ isOpen, onClose }) => {
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, scale: 0.95 }}
+        transition={{ duration: 0.2 }}
+        className="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto"
+      >
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
           <div className="flex items-center">
@@ -445,12 +412,22 @@ const AIPlayer: React.FC<AIPlayerProps> = ({ isOpen, onClose }) => {
             Đóng
           </button>
         </div>
-      </div>
+      </motion.div>
 
       {/* Thinking Overlay */}
       {showThinking && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-60">
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 flex items-center space-x-4">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-60"
+        >
+          <motion.div
+            initial={{ scale: 0.9 }}
+            animate={{ scale: 1 }}
+            exit={{ scale: 0.9 }}
+            className="bg-white dark:bg-gray-800 rounded-lg p-6 flex items-center space-x-4"
+          >
             <span className="animate-spin text-blue-600">
               <Icons.Target />
             </span>
@@ -463,8 +440,8 @@ const AIPlayer: React.FC<AIPlayerProps> = ({ isOpen, onClose }) => {
                 {selectedLevel.timeLimit}ms
               </p>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
     </div>
   );
