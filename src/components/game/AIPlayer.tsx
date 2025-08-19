@@ -1,4 +1,15 @@
-import { Bot, Brain, Pause, Play, Target, X, Zap } from 'lucide-react';
+// Simple icon components using Unicode
+const Icons = {
+  Bot: ({ className }: { className?: string }) => (
+    <span className={className}>🤖</span>
+  ),
+  Brain: () => <span>🧠</span>,
+  Pause: () => <span>⏸️</span>,
+  Play: () => <span>▶️</span>,
+  Target: () => <span>🎯</span>,
+  X: () => <span>✕</span>,
+  Zap: () => <span>⚡</span>,
+};
 import React, { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { useGameContext } from '../../contexts/GameContext';
@@ -67,8 +78,8 @@ const AIPlayer: React.FC<AIPlayerProps> = ({ isOpen, onClose }) => {
 
   // Initialize Stockfish
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.Stockfish) {
-      stockfishRef.current = new window.Stockfish();
+    if (typeof window !== 'undefined' && (window as any).Stockfish) {
+      stockfishRef.current = new (window as any).Stockfish();
       stockfishRef.current.onmessage = handleStockfishMessage;
     }
   }, []);
@@ -257,7 +268,7 @@ const AIPlayer: React.FC<AIPlayerProps> = ({ isOpen, onClose }) => {
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
           <div className="flex items-center">
-            <Bot className="text-blue-600 mr-3" size={24} />
+            <Icons.Bot className="text-blue-600 mr-3" />
             <h2 className="text-xl font-bold text-gray-900 dark:text-white">
               Chơi với AI
             </h2>
@@ -266,7 +277,7 @@ const AIPlayer: React.FC<AIPlayerProps> = ({ isOpen, onClose }) => {
             onClick={onClose}
             className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
           >
-            <X size={24} />
+            <Icons.X />
           </button>
         </div>
 
@@ -293,7 +304,9 @@ const AIPlayer: React.FC<AIPlayerProps> = ({ isOpen, onClose }) => {
                       {level.name}
                     </span>
                     <div className="flex items-center space-x-1">
-                      <Brain size={16} className="text-blue-600" />
+                      <span className="text-blue-600">
+                        <Icons.Brain />
+                      </span>
                       <span className="text-sm text-gray-600 dark:text-gray-400">
                         {level.depth}
                       </span>
@@ -303,7 +316,9 @@ const AIPlayer: React.FC<AIPlayerProps> = ({ isOpen, onClose }) => {
                     {level.description}
                   </p>
                   <div className="mt-2 flex items-center text-xs text-gray-500 dark:text-gray-400">
-                    <Zap size={12} className="mr-1" />
+                    <span className="mr-1">
+                      <Icons.Zap />
+                    </span>
                     Thời gian suy nghĩ: {level.timeLimit}ms
                   </div>
                 </button>
@@ -347,14 +362,16 @@ const AIPlayer: React.FC<AIPlayerProps> = ({ isOpen, onClose }) => {
             <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center">
-                  <Bot className="text-blue-600 mr-2" size={20} />
+                  <Icons.Bot className="text-blue-600 mr-2" />
                   <span className="text-blue-900 dark:text-blue-100 font-medium">
                     Đang chơi với AI ({selectedLevel.name})
                   </span>
                 </div>
                 {isThinking && (
                   <div className="flex items-center text-blue-600">
-                    <Target className="animate-spin mr-2" size={16} />
+                    <span className="animate-spin mr-2">
+                      <Icons.Target />
+                    </span>
                     <span className="text-sm">AI đang suy nghĩ...</span>
                   </div>
                 )}
@@ -403,7 +420,9 @@ const AIPlayer: React.FC<AIPlayerProps> = ({ isOpen, onClose }) => {
               onClick={stopAIGame}
               className="flex items-center px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors"
             >
-              <Pause size={16} className="mr-2" />
+              <span className="mr-2">
+                <Icons.Pause />
+              </span>
               Dừng chơi với AI
             </button>
           ) : (
@@ -411,7 +430,9 @@ const AIPlayer: React.FC<AIPlayerProps> = ({ isOpen, onClose }) => {
               onClick={startAIGame}
               className="flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors"
             >
-              <Play size={16} className="mr-2" />
+              <span className="mr-2">
+                <Icons.Play />
+              </span>
               Bắt đầu chơi với AI
             </button>
           )}
@@ -429,7 +450,9 @@ const AIPlayer: React.FC<AIPlayerProps> = ({ isOpen, onClose }) => {
       {showThinking && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-60">
           <div className="bg-white dark:bg-gray-800 rounded-lg p-6 flex items-center space-x-4">
-            <Target className="animate-spin text-blue-600" size={24} />
+            <span className="animate-spin text-blue-600">
+              <Icons.Target />
+            </span>
             <div>
               <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                 AI đang suy nghĩ...

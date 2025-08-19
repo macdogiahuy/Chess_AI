@@ -14,13 +14,13 @@ import Settings from './components/game/Settings';
 import LoginRegister from './components/LoginRegister';
 import { useAuth } from './contexts/AuthContext';
 import { useSettings } from './contexts/SettingsContext';
-import { useTheme } from './contexts/ThemeContext';
+import { useThemeContext } from './contexts/ThemeContext';
 import { resetGame } from './utils/chessLogic';
 
 function App() {
   const { isAuthenticated, user } = useAuth();
   const { settings, updateSettings } = useSettings();
-  const { theme } = useTheme();
+  const { theme } = useThemeContext();
   const [gameCount, setGameCount] = useState(0);
   const [botMessage, setBotMessage] = useState<string | null>(
     'Chào mừng bạn đến với ứng dụng cờ vua! Hãy thực hiện nước đi đầu tiên.',

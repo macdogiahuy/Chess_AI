@@ -1,13 +1,14 @@
-import {
-  ChevronLeft,
-  ChevronRight,
-  Pause,
-  Play,
-  RotateCcw,
-  SkipBack,
-  SkipForward,
-  X,
-} from 'lucide-react';
+// Simple icon components using Unicode
+const Icons = {
+  X: () => <span>✕</span>,
+  Play: () => <span>▶️</span>,
+  Pause: () => <span>⏸️</span>,
+  SkipBack: () => <span>⏮️</span>,
+  SkipForward: () => <span>⏭️</span>,
+  ChevronLeft: () => <span>◀️</span>,
+  ChevronRight: () => <span>▶️</span>,
+  RotateCcw: () => <span>⟲</span>,
+};
 import React, { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { useGameContext } from '../../contexts/GameContext';
@@ -140,7 +141,7 @@ const Replay: React.FC<ReplayProps> = ({ isOpen, onClose }) => {
             onClick={onClose}
             className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
           >
-            <X size={24} />
+            <Icons.X />
           </button>
         </div>
 
@@ -168,7 +169,7 @@ const Replay: React.FC<ReplayProps> = ({ isOpen, onClose }) => {
                   className="p-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 rounded-lg transition-colors"
                   title="Về đầu"
                 >
-                  <SkipBack size={16} />
+                  <Icons.SkipBack />
                 </button>
 
                 <button
@@ -177,7 +178,7 @@ const Replay: React.FC<ReplayProps> = ({ isOpen, onClose }) => {
                   title="Nước trước"
                   disabled={currentMoveIndex <= -1}
                 >
-                  <ChevronLeft size={16} />
+                  <Icons.ChevronLeft />
                 </button>
 
                 {isPlaying ? (
@@ -186,7 +187,7 @@ const Replay: React.FC<ReplayProps> = ({ isOpen, onClose }) => {
                     className="p-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
                     title="Tạm dừng"
                   >
-                    <Pause size={20} />
+                    <Icons.Pause />
                   </button>
                 ) : (
                   <button
@@ -195,7 +196,7 @@ const Replay: React.FC<ReplayProps> = ({ isOpen, onClose }) => {
                     title="Phát"
                     disabled={totalMoves === 0}
                   >
-                    <Play size={20} />
+                    <Icons.Play />
                   </button>
                 )}
 
@@ -205,7 +206,7 @@ const Replay: React.FC<ReplayProps> = ({ isOpen, onClose }) => {
                   title="Nước tiếp"
                   disabled={currentMoveIndex >= totalMoves - 1}
                 >
-                  <ChevronRight size={16} />
+                  <Icons.ChevronRight />
                 </button>
 
                 <button
@@ -213,7 +214,7 @@ const Replay: React.FC<ReplayProps> = ({ isOpen, onClose }) => {
                   className="p-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 rounded-lg transition-colors"
                   title="Về cuối"
                 >
-                  <SkipForward size={16} />
+                  <Icons.SkipForward />
                 </button>
               </div>
 
@@ -222,7 +223,9 @@ const Replay: React.FC<ReplayProps> = ({ isOpen, onClose }) => {
                 className="w-full p-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors flex items-center justify-center"
                 title="Dừng"
               >
-                <RotateCcw size={16} className="mr-2" />
+                <span className="mr-2">
+                  <Icons.RotateCcw />
+                </span>
                 Dừng
               </button>
             </div>
