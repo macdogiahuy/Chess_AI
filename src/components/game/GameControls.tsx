@@ -52,7 +52,7 @@ const GameControls: React.FC<GameControlsProps> = ({
   onReplay,
 }) => {
   const { state, dispatch, undoMove, redoMove, resetGame } = useGameContext();
-  const { isPaused } = useTimeControl();
+  const { isPaused, pauseClock, resumeClock } = useTimeControl();
   const { settings } = useSettings();
   const [showConfirmResign, setShowConfirmResign] = useState(false);
   const [showConfirmDraw, setShowConfirmDraw] = useState(false);
@@ -60,7 +60,8 @@ const GameControls: React.FC<GameControlsProps> = ({
   const [isBusy, setIsBusy] = useState(false);
 
   const handleUndo = async () => {
-    if (state.moveHistory.length === 0) return toast.error('Không có nước đi để hoàn tác');
+    if (state.moveHistory.length === 0)
+      return toast.error('Không có nước đi để hoàn tác');
     setIsBusy(true);
     const ok = undoMove();
     setIsBusy(false);
@@ -119,8 +120,14 @@ const GameControls: React.FC<GameControlsProps> = ({
   };
 
   const handleTogglePause = () => {
+    if (isPaused) {
+      resumeClock();
+      toast.success('Đã tiếp tục trò chơi');
+    } else {
+      pauseClock();
+      toast.success('Đã tạm dừng trò chơi');
+    }
     onTogglePause();
-    toast.success(isPaused ? 'Đã tiếp tục trò chơi' : 'Đã tạm dừng trò chơi');
   };
 
   const isGameActive = state.status === 'ongoing';
@@ -297,7 +304,12 @@ const GameControls: React.FC<GameControlsProps> = ({
             Ván mới
           </button>
           <button
-            onClick={() => { setIsBusy(true); resetGame(); setIsBusy(false); toast.success('Đã bắt đầu ván mới'); }}
+            onClick={() => {
+              setIsBusy(true);
+              resetGame();
+              setIsBusy(false);
+              toast.success('Đã bắt đầu ván mới');
+            }}
             className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg font-medium transition-colors"
             title="Reset"
           >

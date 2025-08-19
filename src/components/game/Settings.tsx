@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { useSettings } from '../../contexts/SettingsContext';
+import { useThemeContext } from '../../contexts/ThemeContext';
 
 // Icons using Unicode symbols
 const Icons = {
@@ -16,8 +17,9 @@ interface SettingsProps {
 
 const Settings: React.FC<SettingsProps> = ({ isOpen, onClose }) => {
   const { settings, updateSettings } = useSettings();
+  const { theme, setTheme } = useThemeContext();
   const [localSettings, setLocalSettings] = useState(settings);
-  const [localTheme, setLocalTheme] = useState('light');
+  const [localTheme, setLocalTheme] = useState(theme);
 
   const themes = [
     { id: 'light', name: 'Sáng', preview: 'bg-white border-gray-300' },
@@ -43,19 +45,20 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose }) => {
 
   const handleSave = () => {
     updateSettings(localSettings);
+    setTheme(localTheme as any);
     toast.success('Đã lưu cài đặt');
     onClose();
   };
 
   const handleReset = () => {
     setLocalSettings(settings);
-    setLocalTheme('light');
+    setLocalTheme(theme);
     toast.success('Đã đặt lại cài đặt');
   };
 
   const handleClose = () => {
     setLocalSettings(settings);
-    setLocalTheme('light');
+    setLocalTheme(theme);
     onClose();
   };
 

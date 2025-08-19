@@ -11,6 +11,8 @@ import GameControls from './components/game/GameControls';
 import PuzzleContainer from './components/game/puzzle';
 import Replay from './components/game/Replay';
 import Settings from './components/game/Settings';
+import TimeControl from './components/chess/TimeControl';
+import TimeControlSelector from './components/chess/TimeControlSelector';
 import LoginRegister from './components/LoginRegister';
 import { useAuth } from './contexts/AuthContext';
 import { useSettings } from './contexts/SettingsContext';
@@ -58,11 +60,21 @@ function App() {
   };
 
   const handleDownload = () => {
-    // TODO: Implement download PGN functionality
+    try {
+      const pgn = (window as any).chess?.pgn ? (window as any).chess.pgn() : '';
+      const blob = new Blob([pgn || ''], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `game_${Date.now()}.pgn`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (_) {}
   };
 
   const handleHint = () => {
-    // TODO: Implement hint functionality
+    // Placeholder: show simple toast via botMessage
+    setBotMessage('Gợi ý: Hãy phát triển quân và kiểm soát trung tâm.');
   };
 
   const handleResign = () => {
@@ -228,6 +240,14 @@ function App() {
                 <div className="flex-1 p-4">
                   {/* Chess board */}
                   <Chessboard key={gameCount} />
+                  {/* Clocks */}
+                  <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    <TimeControl color="w" compact />
+                    <div className="flex items-center justify-center">
+                      <TimeControlSelector compact />
+                    </div>
+                    <TimeControl color="b" compact />
+                  </div>
                 </div>
 
                 <div className="lg:w-1/3 p-4">
