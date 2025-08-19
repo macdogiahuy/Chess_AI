@@ -96,8 +96,6 @@ function App() {
           ? 'bg-gray-900'
           : theme === 'wood'
           ? 'bg-amber-100'
-          : theme === 'glass'
-          ? 'bg-blue-50'
           : 'bg-gradient-to-br from-purple-900 via-purple-800 to-purple-900'
       }`}
     >

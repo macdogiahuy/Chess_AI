@@ -1,3 +1,8 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { toast } from 'react-hot-toast';
+import { useGameContext } from '../../contexts/GameContext';
+import { useSettings } from '../../contexts/SettingsContext';
+
 // Simple icon components using Unicode
 const Icons = {
   Bot: ({ className }: { className?: string }) => (
@@ -10,10 +15,6 @@ const Icons = {
   X: () => <span>✕</span>,
   Zap: () => <span>⚡</span>,
 };
-import React, { useEffect, useRef, useState } from 'react';
-import { toast } from 'react-hot-toast';
-import { useGameContext } from '../../contexts/GameContext';
-import { useSettings } from '../../contexts/SettingsContext';
 
 interface AIPlayerProps {
   isOpen: boolean;

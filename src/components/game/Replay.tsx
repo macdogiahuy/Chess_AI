@@ -1,3 +1,7 @@
+import React, { useEffect, useState } from 'react';
+import { toast } from 'react-hot-toast';
+import { useGameContext } from '../../contexts/GameContext';
+
 // Simple icon components using Unicode
 const Icons = {
   X: () => <span>✕</span>,
@@ -9,9 +13,6 @@ const Icons = {
   ChevronRight: () => <span>▶️</span>,
   RotateCcw: () => <span>⟲</span>,
 };
-import React, { useEffect, useState } from 'react';
-import { toast } from 'react-hot-toast';
-import { useGameContext } from '../../contexts/GameContext';
 
 interface ReplayProps {
   isOpen: boolean;
