@@ -3,6 +3,8 @@ import ReactDOM from 'react-dom/client';
 import AppWithAuth from './AppWithAuth';
 import { GameProvider } from './contexts/GameContext';
 import { SettingsProvider } from './contexts/SettingsContext';
+import { ThemeProvider } from './contexts/ThemeContext';
+import { TimeControlProvider } from './contexts/TimeControlContext';
 import './index.css';
 import reportWebVitals from './reportWebVitals';
 
@@ -12,9 +14,13 @@ const root = ReactDOM.createRoot(
 root.render(
   <React.StrictMode>
     <SettingsProvider>
-      <GameProvider>
-        <AppWithAuth />
-      </GameProvider>
+      <ThemeProvider>
+        <GameProvider>
+          <TimeControlProvider>
+            <AppWithAuth />
+          </TimeControlProvider>
+        </GameProvider>
+      </ThemeProvider>
     </SettingsProvider>
   </React.StrictMode>,
 );
