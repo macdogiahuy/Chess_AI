@@ -12,7 +12,11 @@ import {
 } from '../utils/chessLogic';
 import Piece from './Piece';
 
-const Chessboard: React.FC = () => {
+interface ChessboardProps {
+  onMove?: (from: string, to: string, promotion?: string) => void;
+}
+
+const Chessboard: React.FC<ChessboardProps> = ({ onMove }) => {
   // State for the chess pieces
   const [pieces, setPieces] = useState<PiecePosition[]>([]);
   // State for the selected square
@@ -20,7 +24,9 @@ const Chessboard: React.FC = () => {
   // State for valid moves
   const [validMoves, setValidMoves] = useState<string[]>([]);
   // State for the last move
-  const [lastMove, setLastMove] = useState<{ from: string; to: string } | null>(null);
+  const [lastMove, setLastMove] = useState<{ from: string; to: string } | null>(
+    null,
+  );
   // State for the current turn
   const [currentTurn, setCurrentTurn] = useState<'w' | 'b'>('w');
   // State for game status
@@ -47,6 +53,10 @@ const Chessboard: React.FC = () => {
         const result = makeMove(selectedSquare, square);
         if (result) {
           setLastMove({ from: selectedSquare, to: square });
+          // Call the onMove callback if provided
+          if (onMove) {
+            onMove(selectedSquare, square);
+          }
         }
       }
       // Clear selection and valid moves
@@ -72,6 +82,10 @@ const Chessboard: React.FC = () => {
         const result = makeMove(item.fromPosition, dropResult.toPosition);
         if (result) {
           setLastMove({ from: item.fromPosition, to: dropResult.toPosition });
+          // Call the onMove callback if provided
+          if (onMove) {
+            onMove(item.fromPosition, dropResult.toPosition);
+          }
         }
       }
     },
@@ -99,7 +113,11 @@ const Chessboard: React.FC = () => {
         className={`relative w-1/8 h-1/8 flex items-center justify-center transition-all duration-200
                   ${isBlack ? 'bg-pink-300/70' : 'bg-amber-50/90'}
                   ${isSelected ? 'ring-4 ring-blue-500 z-10' : ''}
-                  ${isValidMove ? 'ring-4 ring-green-500 z-10 cursor-pointer' : ''}
+                  ${
+                    isValidMove
+                      ? 'ring-4 ring-green-500 z-10 cursor-pointer'
+                      : ''
+                  }
                   ${isLastMoveFrom || isLastMoveTo ? 'bg-pink-400/50' : ''}
                   hover:opacity-90`}
         onClick={() => handleSquareClick(square)}
@@ -118,7 +136,9 @@ const Chessboard: React.FC = () => {
         )}
 
         {/* Render piece if there is one */}
-        {piece && <Piece piece={piece} isMyTurn={piece.color === currentTurn} />}
+        {piece && (
+          <Piece piece={piece} isMyTurn={piece.color === currentTurn} />
+        )}
       </div>
     );
   };
@@ -131,18 +151,22 @@ const Chessboard: React.FC = () => {
 
   // Player information display
   const PlayerInfo = ({ isTop = false }: { isTop?: boolean }) => {
-    const playerName = isTop ? "Kebab" : "Guest8789240872";
-    const rating = isTop ? "(300)" : "(400)";
-    
+    const playerName = isTop ? 'Kebab' : 'Guest8789240872';
+    const rating = isTop ? '(300)' : '(400)';
+
     return (
       <div className="flex items-center justify-between py-2 px-3 bg-gray-800 rounded-lg mb-2">
         <div className="flex items-center">
           <div className="w-10 h-10 rounded-full bg-gray-700 mr-3 flex items-center justify-center">
-            {isTop ? "K" : "G"}
+            {isTop ? 'K' : 'G'}
           </div>
           <div>
-            <div className="text-white font-medium">{playerName} {rating}</div>
-            <div className="text-gray-400 text-xs">{isTop ? "Black" : "White"}</div>
+            <div className="text-white font-medium">
+              {playerName} {rating}
+            </div>
+            <div className="text-gray-400 text-xs">
+              {isTop ? 'Black' : 'White'}
+            </div>
           </div>
         </div>
       </div>
@@ -153,13 +177,13 @@ const Chessboard: React.FC = () => {
     <div className="flex flex-col">
       <PlayerInfo isTop={true} />
 
-      <div 
+      <div
         ref={drop as any}
         className="grid grid-cols-8 border-2 border-gray-800 shadow-xl overflow-hidden"
         style={{
           width: '100%',
           aspectRatio: '1/1',
-          maxWidth: '600px'
+          maxWidth: '600px',
         }}
       >
         {squares}

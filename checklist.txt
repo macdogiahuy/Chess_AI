@@ -1,0 +1,96 @@
+Checklist Review & Pull Request cho ChessApp
+1. 🔎 Code Quality
+
+ Code tuân thủ chuẩn TypeScript, không còn any không cần thiết.
+
+ Có comment cho các hàm/logic quan trọng (chess logic, AI, socket).
+
+ Tên biến, hàm, component dễ hiểu, nhất quán theo camelCase/PascalCase.
+
+ Không có console.log thừa hoặc code dead code.
+
+ Sử dụng ESLint + Prettier để format và lint trước khi commit.
+
+2. 🎨 UI/UX
+
+ Tất cả button hoạt động đúng chức năng (Reset, Undo, Redo, New Game, Settings, Theme switcher...).
+
+ Responsive trên desktop, tablet, mobile.
+
+ Thêm hiệu ứng hover, click, transition mượt với Tailwind.
+
+ Có theme switcher (light, dark, wood, glass).
+
+ Âm thanh khi di chuyển quân, báo chiếu, hết giờ được bật/tắt trong Settings.
+
+3. ♟️ Game Logic
+
+ Di chuyển quân tuân thủ luật cờ vua (sử dụng chess.js).
+
+ Highlight nước đi hợp lệ khi chọn quân.
+
+ Undo/Redo hoạt động đúng (theo mode).
+
+ Replay ván đấu hiển thị chính xác toàn bộ moves.
+
+ Puzzle mode load FEN và xử lý đúng luật.
+
+4. 🤖 AI & Online Play
+
+ AI (Stockfish.js) hoạt động đúng ở nhiều cấp độ khó.
+
+ Socket.IO/WebSocket hoạt động ổn định cho 1v1 online.
+
+ Người chơi có thể chat trong trận (real-time).
+
+ Hồ sơ người chơi (Elo, avatar, lịch sử) hiển thị đúng dữ liệu.
+
+5. 🧪 Testing
+
+ Có test cơ bản cho Chessboard (render, move).
+
+ Có test cho game logic (undo, redo, checkmate).
+
+ Có test cho API backend (login, profile, save game).
+
+ Đạt ≥80% coverage cho critical logic.
+
+6. ⚡ Hiệu năng
+
+ Sử dụng React.memo / useMemo / useCallback để tránh re-render thừa.
+
+ Lazy-load component nặng (Stockfish AI).
+
+ Không bị lag khi kéo-thả quân hoặc khi nhiều socket update cùng lúc.
+
+7. 🔐 Bảo mật
+
+ Mật khẩu hash (BCrypt/Argon2).
+
+ JWT bảo vệ API và socket connection.
+
+ Không có lỗ hổng XSS (sanitize chat input).
+
+ Không lộ API key, thông tin nhạy cảm trong repo.
+
+8. 📄 Tài liệu
+
+ Có file SRS.md trong /docs.
+
+ Có file UseCase.md với sơ đồ và mô tả.
+
+ Có file UserManual.md hướng dẫn người dùng.
+
+ Có file DeveloperGuide.md cho dev mới.
+
+ README.md cập nhật cách cài đặt và chạy dự án.
+
+9. 🚀 Pull Request
+
+ Tất cả commit được gộp vào branch feature/chesscom-functions.
+
+ PR có mô tả chi tiết thay đổi (chức năng, bug fix, UI cải tiến).
+
+ PR kèm ảnh/gif chụp màn hình giao diện mới.
+
+ PR kèm checklist này, tick những mục đã hoàn thành.

@@ -1,0 +1,155 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base styles */
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}
+
+/* Dark mode support */
+.dark {
+  color-scheme: dark;
+}
+
+/* Scrollbar customization */
+@media (prefers-color-scheme: dark) {
+  :root {
+    scrollbar-color: #4b5563 #111827;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    scrollbar-color: #cbd5e1 #f1f5f9;
+  }
+}
+
+.dark ::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #111827;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #4b5563;
+  border-radius: 7px;
+  border: 3px solid #111827;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #6b7280;
+}
+
+/* Light mode scrollbar */
+::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 7px;
+  border: 3px solid #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Card and button hover effects */
+.card-hover {
+  @apply transition-all duration-300 hover:shadow-lg;
+}
+
+.button-hover {
+  @apply transform transition duration-200 hover:scale-105;
+}
+
+/* Todo List specific styles */
+.todo-item {
+  @apply transition-all duration-300;
+}
+
+.todo-item.completed {
+  @apply opacity-70;
+}
+
+.priority-high {
+  @apply bg-red-100 text-red-800 border-red-200 dark:bg-red-900 dark:text-red-200 dark:border-red-800;
+}
+
+.priority-medium {
+  @apply bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900 dark:text-yellow-200 dark:border-yellow-800;
+}
+
+.priority-low {
+  @apply bg-green-100 text-green-800 border-green-200 dark:bg-green-900 dark:text-green-200 dark:border-green-800;
+}
+
+/* Animation classes */
+.fade-in {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.slide-in {
+  animation: slideIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Chess board styles preserved from original */
+.grid.grid-cols-8[aria-label='Chess board'] {
+  aspect-ratio: 1/1 !important;
+  height: auto !important;
+  width: 100% !important;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.grid.grid-cols-8[aria-label='Chess board'] > div {
+  aspect-ratio: 1/1;
+}
+
+.chessboard-container {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+}

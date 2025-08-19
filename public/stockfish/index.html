@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Stockfish WASM Loading Status</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        margin: 0;
+        background-color: #f5f5f5;
+      }
+      #status {
+        margin: 20px 0;
+        padding: 10px 20px;
+        border-radius: 4px;
+        background-color: #e0e0e0;
+        font-size: 18px;
+      }
+      .loading {
+        animation: pulse 1.5s infinite;
+      }
+      @keyframes pulse {
+        0% {
+          opacity: 0.6;
+        }
+        50% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0.6;
+        }
+      }
+      #details {
+        max-height: 300px;
+        overflow-y: auto;
+        width: 80%;
+        border: 1px solid #ccc;
+        padding: 10px;
+        background-color: #fff;
+        font-family: monospace;
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Stockfish WASM Loading</h1>
+    <div id="status" class="loading">Initializing...</div>
+    <div id="details"></div>
+
+    <script>
+      // This page helps monitor the loading of Stockfish WASM
+      // It provides visual feedback about the loading process
+
+      const statusEl = document.getElementById('status');
+      const detailsEl = document.getElementById('details');
+
+      // Create a worker to test Stockfish loading
+      function testStockfish() {
+        try {
+          statusEl.textContent = 'Loading Stockfish...';
+
+          const worker = new Worker('./stockfish.js');
+
+          worker.onmessage = function (e) {
+            const message = e.data;
+
+            detailsEl.innerHTML += message + '<br>';
+
+            if (message === 'readyok') {
+              statusEl.textContent = 'Stockfish WASM loaded successfully!';
+              statusEl.classList.remove('loading');
+              statusEl.style.backgroundColor = '#a3e4a3';
+
+              // Test basic engine functionality
+              worker.postMessage('position startpos');
+              worker.postMessage('go depth 10');
+            } else if (message.startsWith('bestmove')) {
+              detailsEl.innerHTML +=
+                '<strong>Engine is working correctly!</strong><br>';
+            }
+          };
+
+          worker.onerror = function (e) {
+            statusEl.textContent = 'Error loading Stockfish WASM';
+            statusEl.classList.remove('loading');
+            statusEl.style.backgroundColor = '#e4a3a3';
+            detailsEl.innerHTML += 'Error: ' + e.message + '<br>';
+          };
+
+          // Initialize the engine
+          worker.postMessage('init');
+        } catch (err) {
+          statusEl.textContent = 'Failed to load Stockfish WASM';
+          statusEl.classList.remove('loading');
+          statusEl.style.backgroundColor = '#e4a3a3';
+          detailsEl.innerHTML += 'Exception: ' + err.toString() + '<br>';
+        }
+      }
+
+      // Start the test after a short delay
+      setTimeout(testStockfish, 500);
+    </script>
+  </body>
+</html>
